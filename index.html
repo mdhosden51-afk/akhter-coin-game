@@ -1,1 +1,76 @@
-
+<!DOCTYPE html><html><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>Coin Catch</title>
+<link rel="icon" href="data:image/svg+xml,[STRIPPED]">
+<style>
+body{margin:0;overflow:hidden;background:#87ceeb;font-family:Arial;text-align:center}
+#info{font-size:24px;font-weight:bold;color:#fff;text-shadow:2px 2px #000;margin-top:10px}
+#basket{position:fixed;bottom:95px;left:45%;font-size:70px}
+.drop{position:fixed;font-size:45px}
+#btns{position:fixed;bottom:15px;width:100%}
+button{font-size:32px;padding:13px 24px;margin:3px;border:0;border-radius:15px;background:rgba(0,0,0,.55);color:#fff}
+#start{font-size:20px;background:#006a4e}
+</style></head><body>
+<div id="info">🧺 কয়েন ধরো!<br>🪙 <span id="score">0</span></div>
+<div id="basket">🧺</div>
+<div id="btns">
+<button ontouchstart="left=true" ontouchend="left=false">⬅️</button>
+<button id="start" onclick="startGame()">▶ Start</button>
+<button ontouchstart="right=true" ontouchend="right=false">➡️</button>
+</div>
+<script>
+let x=innerWidth/2,score=0,playing=false;
+let left=false,right=false,items=[];
+let basket=document.getElementById("basket");
+function spawn(){
+ let d=document.createElement("div");
+ d.className="drop";
+ d.innerText=Math.random()<.75?"🪙":"💣";
+ d.style.left=Math.random()*(innerWidth-55)+"px";
+ d.style.top="-60px";
+ document.body.appendChild(d);
+ items.push({el:d,y:-60,bomb:d.innerText=="💣"});
+}
+function loop(){
+ if(playing){
+  if(left)x-=7;
+  if(right)x+=7;
+  x=Math.max(35,Math.min(innerWidth-35,x));
+  basket.style.left=(x-38)+"px";
+  if(Math.random()<.04)spawn();
+  items=items.filter(it=>{
+   it.y+=5+score/25;
+   it.el.style.top=it.y+"px";
+   let ix=parseFloat(it.el.style.left)+22;
+   if(it.y>innerHeight-165&&it.y<innerHeight-95&&
+      Math.abs(ix-x)<55){
+    it.el.remove();
+    if(it.bomb){
+     playing=false;
+     document.getElementById("start").innerText="▶ আবার খেলো";
+     alert("💥 বোমা! 🪙 "+score);
+    }else{
+     score++;
+     document.getElementById("score").innerText=score;
+    }
+    return false;
+   }
+   if(it.y>innerHeight){it.el.remove();return false;}
+   return true;
+  });
+ }
+ requestAnimationFrame(loop);
+}
+loop();
+function startGame(){
+ score=0;x=innerWidth/2;playing=true;
+ items.forEach(it=>it.el.remove());items=[];
+ document.getElementById("score").innerText=0;
+ document.getElementById("start").innerText="🧺 চলতেছে";
+}
+addEventListener("touchmove",e=>{
+ x=e.touches[0].clientX;
+ basket.style.left=(x-38)+"px";
+});
+</script></body></html>
